@@ -48,3 +48,10 @@ if st.button("Predict"):
         x = features(pd.DataFrame([row])).reindex(columns=columns, fill_value=0)
         late = model.predict(x)[0]
         st.subheader("Likely late (over 15 min)" if late else "Likely on time")
+st.subheader("Trips the model predicts as late")
+pred_late = d[model.predict(features(d))].head(20).copy()
+pred_late["journey_hours"] = (pred_late.scheduled_arrival
+                              - pred_late.scheduled_departure).dt.total_seconds() / 3600
+st.dataframe(pred_late[["train_type", "source_station", "destination_station",
+                        "scheduled_departure", "scheduled_arrival",
+                        "journey_hours", "departure_delay_min"]], hide_index=True)
